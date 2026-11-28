@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none">
+  <g stroke="#987650" stroke-opacity="0.075" stroke-width="1.05" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M48 0 96 48 48 96 0 48 48 0Z"/>
+    <path d="M48 18 78 48 48 78 18 48 48 18Z"/>
+    <path d="M48 0 48 18M96 48 78 48M48 96 48 78M0 48 18 48"/>
+    <path d="M48 18 48 78M18 48 78 48"/>
+    <path d="M24 24 48 18 72 24 78 48 72 72 48 78 24 72 18 48 24 24Z"/>
+    <path d="M24 24 48 48 72 24M72 72 48 48 24 72M18 48 48 48 78 48M48 0 48 48 48 96"/>
+    <path d="M0 0 24 24M96 0 72 24M0 96 24 72M96 96 72 72"/>
+  </g>
+</svg>

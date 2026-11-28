@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#15140f" id="themeColorMeta">
+<meta name="kana-repository-url" content="https://github.com/zeegro/KANA-syllabic-alphabets">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<script>
+  (function () {
+    var theme = null;
+    try { theme = localStorage.getItem('kana-theme'); } catch (e) {}
+    if (theme !== 'dark' && theme !== 'light') {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = theme;
+    var themeColor = theme === 'dark' ? '#15140f' : '#f3ecdf';
+    document.documentElement.style.backgroundColor = themeColor;
+    var themeMeta = document.getElementById('themeColorMeta');
+    if (themeMeta) themeMeta.setAttribute('content', themeColor);
+  })();
+</script>
+<title>KANA — слоговые азбуки</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="header-topline">
+      <h1 class="brand-heading"><span class="brand-word">KANA</span><span class="brand-mark jp">音節文字</span></h1>
+      <div class="header-mobile-actions">
+        <div class="practice-stats" id="practiceStats">
+          <span class="pstat ok"><span class="stat-symbol">✓</span><span id="statCorrect">0</span></span>
+          <span class="pstat err"><span class="stat-symbol">✕</span><span id="statErrors">0</span></span>
+          <span class="pstat streak zero" id="streakWrap">
+            <svg class="fire-icon" width="14" height="14" viewBox="0 0 24 24">
+              <defs>
+                <linearGradient id="fireGrad" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#ef4444"/>
+                  <stop offset="55%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#fbbf24"/>
+                </linearGradient>
+              </defs>
+              <path fill="url(#fireGrad)" d="M12 22c4.4 0 8-3.4 8-7.6 0-3.2-1.8-5.4-3.4-7.1-1.5-1.6-2.6-3-2.6-5.3 0 0-2.4 1.2-3.4 3.6-.8-1-1.2-2.2-1.2-2.2C7.4 5.2 4 8.4 4 14.4 4 18.6 7.6 22 12 22z"/>
+            </svg>
+            <span id="statStreak">0</span>
+          </span>
+        </div>
+        <button class="btn undo-btn" id="btnUndo" style="display:none;" type="button" title="Отменить последний неправильный ответ">
+          <span>Отменить</span><span id="undoCount">2/2</span>
+        </button>
+        <button class="btn icon-btn mobile-menu-btn" id="btnMobileMenu" type="button" aria-label="Открыть меню" aria-controls="headerControls" aria-expanded="false" title="Меню">
+          <svg class="menu-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg class="menu-close-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="m6 6 12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="header-controls" id="headerControls">
+      <div class="sound-toggles-wrap" id="soundWrap">
+        <div class="volume-slider" id="volumeSlider">
+          <input type="range" min="0" max="100" value="100" id="volumeRange">
+          <span class="vol-val" id="volVal">100%</span>
+        </div>
+        <div class="sound-toggles">
+          <label class="sound-toggle" title="Озвучка при показе">
+            <input type="checkbox" id="soundOnShow">
+            <span class="toggle-icon">🔉</span><span class="sound-toggle-label">При показе</span>
+          </label>
+          <label class="sound-toggle" title="Озвучка после ответа">
+            <input type="checkbox" id="soundOnCorrect">
+            <span class="toggle-icon">🔊</span><span class="sound-toggle-label">После ответа</span>
+          </label>
+        </div>
+      </div>
+
+      <button class="btn icon-btn header-btn theme-btn" id="btnTheme" title="Переключить тему" aria-label="Переключить тему">
+        <svg class="theme-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+        </svg>
+        <svg class="theme-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"/>
+        </svg>
+        <span class="mobile-control-label">Тема оформления</span>
+      </button>
+      <button class="btn icon-btn header-btn is-active" id="btnKeyboard" title="Клавиатура · Space — подсказка" aria-controls="kbWrap" aria-expanded="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="4" width="20" height="16" rx="2"/>
+          <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M7 16h10"/>
+        </svg>
+        <span class="mobile-control-label">Виртуальная клавиатура</span>
+      </button>
+      <button class="btn icon-btn header-btn" id="btnStats" title="Статистика">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 20V10M12 20V4M6 20v-6"/>
+        </svg>
+        <span class="mobile-control-label">Статистика</span>
+      </button>
+      <button class="btn icon-btn header-btn" id="btnFullscreen" title="Полный экран">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+        </svg>
+        <span class="mobile-control-label">Полный экран</span>
+      </button>
+      <button class="btn danger-outline" id="btnBack" style="display:none;" type="button">
+        <svg class="finish-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7"/>
+          <path d="M10 12h10m-4-4 4 4-4 4"/>
+        </svg>
+        <span>Завершить</span>
+      </button>
+      <div class="menu-footer-actions">
+        <button class="btn faq-menu-btn" id="btnFaq" type="button" aria-label="Частые вопросы">
+          <svg class="faq-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8.1 8.2c.25-2.1 1.8-3.5 4.1-3.5 2.45 0 4.05 1.45 4.05 3.55 0 1.62-.9 2.5-2.35 3.35-1.3.77-2 1.45-2 3.05"/>
+            <path d="M11.9 18.45v.1"/>
+          </svg>
+          <span>FAQ</span>
+        </button>
+        <a class="btn github-menu-btn" id="btnGithub" aria-label="GitHub репозиторий" aria-disabled="true" title="Ссылка на репозиторий ещё не указана" rel="noopener noreferrer" target="_blank">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.7 1.15 1.7 1.15.99 1.69 2.6 1.2 3.23.91.1-.71.39-1.2.7-1.48-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.12-1.45 3.05-1.15 3.05-1.15.61 1.54.23 2.68.12 2.96.72.78 1.14 1.78 1.14 3.01 0 4.28-2.61 5.23-5.1 5.5.4.35.75 1.02.75 2.06v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  
+  <section id="pickStage">
+    <div class="start-row">
+      <button class="btn start-cta" id="btnStart" disabled>Начать изучение выбранных</button>
+    </div>
+    <div class="kana-grid-wrapper" style="margin-top: 24px;">
+      <div class="kana-grid" id="kanaGrid"></div>
+    </div>
+  </section>
+
+  
+  <section class="practice-stage" id="practiceStage">
+    <div class="hotbar" id="hotbar"></div>
+
+    <div class="question-area">
+      <div class="kana-display jp" id="kanaDisplay">あ</div>
+      <div class="input-wrap">
+        <div class="fake-placeholder visible" id="fakePlaceholder">
+          <span class="placeholder-text">romaji</span>
+        </div>
+        <input
+          type="text"
+          class="answer-input"
+          id="answerInput"
+          autocomplete="off"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+        >
+      </div>
+    </div>
+
+    <div class="kb-wrap" id="kbWrap">
+      <div class="virtual-keyboard" id="virtualKeyboard">
+        <div class="keyboard-row">
+          <button class="key" data-key="q">q</button>
+          <button class="key" data-key="w">w</button>
+          <button class="key" data-key="e">e</button>
+          <button class="key" data-key="r">r</button>
+          <button class="key" data-key="t">t</button>
+          <button class="key" data-key="y">y</button>
+          <button class="key" data-key="u">u</button>
+          <button class="key" data-key="i">i</button>
+          <button class="key" data-key="o">o</button>
+          <button class="key" data-key="p">p</button>
+        </div>
+        <div class="keyboard-row">
+          <button class="key" data-key="a">a</button>
+          <button class="key" data-key="s">s</button>
+          <button class="key" data-key="d">d</button>
+          <button class="key" data-key="f">f</button>
+          <button class="key" data-key="g">g</button>
+          <button class="key" data-key="h">h</button>
+          <button class="key" data-key="j">j</button>
+          <button class="key" data-key="k">k</button>
+          <button class="key" data-key="l">l</button>
+        </div>
+        <div class="keyboard-row">
+          <button class="key" data-key="z">z</button>
+          <button class="key" data-key="x">x</button>
+          <button class="key" data-key="c">c</button>
+          <button class="key" data-key="v">v</button>
+          <button class="key" data-key="b">b</button>
+          <button class="key" data-key="n">n</button>
+          <button class="key" data-key="m">m</button>
+          <button class="key special space-key" data-key="space" title="Показать подсказку (Space)" aria-label="Подсказка — клавиша Space">
+            <span class="space-hint">подсказка</span>
+            <span class="space-symbol" aria-hidden="true">␣</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:32px;">Прогресс запоминания</div>
+    <div class="progress-grid" id="progressGrid"></div>
+  </section>
+
+  
+  <section class="complete-stage" id="completeStage">
+    <div class="big jp">完了</div>
+    <h2>Все символы выучены</h2>
+    <p id="completeSummary"></p>
+    <div class="complete-actions">
+      <button class="btn accent" id="btnNextSet">Следующий набор</button>
+      <button class="btn" id="btnRestart">Выбрать заново</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="modal-overlay" id="statsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Статистика ошибок</h2>
+      <button class="btn icon-btn modal-close" id="btnCloseStats" type="button" aria-label="Закрыть статистику" title="Закрыть">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body"><div id="statsContent"></div></div>
+    <div class="modal-footer">
+      <button class="btn danger" id="btnResetStats">Сбросить статистику</button>
+      <button class="btn" id="btnCloseStats2">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="faqModal" role="dialog" aria-modal="true" aria-labelledby="faqTitle">
+  <div class="modal faq-modal">
+    <div class="modal-header">
+      <h2 id="faqTitle">Частые вопросы</h2>
+      <button class="btn icon-btn modal-close" id="btnCloseFaq" type="button" aria-label="Закрыть FAQ" title="Закрыть">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body faq-body">
+      <section class="faq-item"><h3>Как начать заниматься?</h3><p>Выбери нужные символы в таблице или нажми на кнопку столбца, чтобы выбрать его целиком. Затем нажми «Начать изучение выбранных».</p></section>
+      <section class="faq-item"><h3>Как вводить ответы?</h3><p>Вводи ромадзи латинскими буквами. Можно печатать на физической клавиатуре или пользоваться виртуальной клавиатурой.</p></section>
+      <section class="faq-item"><h3>Как получить подсказку?</h3><p>Нажми клавишу Space или кнопку пробела на виртуальной клавиатуре.</p></section>
+      <section class="faq-item"><h3>Для чего нужна кнопка «Отменить»?</h3><p>Она отменяет последний неправильный ответ. В каждой сессии доступно две отмены; счётчик показывает оставшееся количество.</p></section>
+      <section class="faq-item"><h3>Как работает озвучка?</h3><p>Можно включить озвучивание при появлении символа или после правильного ответа. Одновременно активен только один режим. Доступность японского голоса зависит от браузера и системы.</p></section>
+      <section class="faq-item"><h3>Где сохраняются настройки и статистика?</h3><p>Они сохраняются локально в браузере на этом устройстве. Данные не синхронизируются между устройствами и браузерами.</p></section>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal small">
+    <div class="modal-body"><p id="confirmText">Вы уверены?</p></div>
+    <div class="modal-footer">
+      <button class="btn danger" id="btnConfirmYes">Да</button>
+      <button class="btn" id="btnConfirmNo">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="state.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
